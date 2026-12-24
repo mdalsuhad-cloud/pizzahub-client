@@ -31,7 +31,6 @@ export default function Register() {
     setError("");
     setSuccess("");
 
-    // Google registration is for customers only.
     if (role !== "customer") {
       setError(
         "Google sign-up is available for customers only. Please use the vendor registration form."
@@ -42,20 +41,18 @@ export default function Register() {
     setGoogleLoading(true);
 
     try {
-      const result = await authClient.signIn.social({
+      await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/auth/callback",
-        errorCallbackURL: "/register",
+        callbackURL: `${window.location.origin}/auth/callback`,
+        errorCallbackURL: `${window.location.origin}/register`,
       });
-
-      if (result?.error) {
-        throw new Error(
-          result.error.message || "Google sign-up failed."
-        );
-      }
     } catch (err) {
       console.error("Google signup error:", err);
-      setError(err.message || "Unable to sign up with Google.");
+
+      setError(
+        err.message || "Unable to sign up with Google."
+      );
+
       setGoogleLoading(false);
     }
   };
@@ -68,10 +65,13 @@ export default function Register() {
     const formData = new FormData(form);
 
     const name = String(formData.get("name") || "").trim();
+
     const email = String(formData.get("email") || "")
       .trim()
       .toLowerCase();
+
     const password = String(formData.get("password") || "");
+
     const image = String(formData.get("image") || "").trim();
 
     setError("");
@@ -127,7 +127,7 @@ export default function Register() {
 
       setSuccess(
         role === "vendor"
-          ? "Vendor account created successfully! Please sign in after registration."
+          ? "Vendor account created successfully! Please sign in after registration. Admin approval may be required."
           : "Customer account created successfully! Please sign in."
       );
 
@@ -136,10 +136,12 @@ export default function Register() {
 
       setTimeout(() => {
         router.replace("/login");
-      }, 1200);
+        router.refresh();
+      }, 1500);
 
     } catch (err) {
       console.error("Registration error:", err);
+
       setError(
         err.message || "Something went wrong. Please try again."
       );
@@ -150,7 +152,11 @@ export default function Register() {
 
   // GOOGLE ICON
   const GoogleIcon = () => (
-    <svg viewBox="0 0 48 48" className="h-5 w-5 shrink-0">
+    <svg
+      viewBox="0 0 48 48"
+      className="h-5 w-5 shrink-0"
+      aria-hidden="true"
+    >
       <path
         fill="#4285F4"
         d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.7c3.9-3.6 6-8.8 6-14.9z"
@@ -170,10 +176,11 @@ export default function Register() {
     </svg>
   );
 
+  const isBusy = loading || googleLoading;
+
   return (
     <main className="min-h-screen bg-[#fffaf2] px-4 py-12">
       <div className="mx-auto max-w-lg">
-
         <div className="rounded-3xl border border-[#eee2d5] bg-white p-6 shadow-xl sm:p-9">
 
           {/* HEADER */}
@@ -199,7 +206,7 @@ export default function Register() {
           <button
             type="button"
             onClick={handleGoogleSignup}
-            disabled={googleLoading || loading}
+            disabled={isBusy || role !== "customer"}
             className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#e5ded6] bg-white px-5 py-3.5 font-bold text-[#29211e] shadow-sm transition hover:border-[#c93627] hover:bg-[#fffaf2] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {googleLoading ? (
@@ -216,9 +223,11 @@ export default function Register() {
           {/* DIVIDER */}
           <div className="my-6 flex items-center gap-4">
             <div className="h-px flex-1 bg-[#eee2d5]" />
+
             <span className="text-xs font-semibold text-[#a69a90]">
               OR REGISTER WITH EMAIL
             </span>
+
             <div className="h-px flex-1 bg-[#eee2d5]" />
           </div>
 
@@ -243,6 +252,7 @@ export default function Register() {
                 minLength={2}
                 maxLength={80}
                 autoComplete="name"
+                disabled={isBusy}
                 className="w-full rounded-xl border border-[#eee2d5] bg-[#fffaf2] px-4 py-3.5 text-sm outline-none transition focus:border-[#c93627] focus:ring-2 focus:ring-[#c93627]/10"
               />
             </div>
@@ -263,6 +273,7 @@ export default function Register() {
                 placeholder="Enter your email"
                 required
                 autoComplete="email"
+                disabled={isBusy}
                 className="w-full rounded-xl border border-[#eee2d5] bg-[#fffaf2] px-4 py-3.5 text-sm outline-none transition focus:border-[#c93627] focus:ring-2 focus:ring-[#c93627]/10"
               />
             </div>
@@ -284,6 +295,7 @@ export default function Register() {
                 required
                 minLength={6}
                 autoComplete="new-password"
+                disabled={isBusy}
                 className="w-full rounded-xl border border-[#eee2d5] bg-[#fffaf2] px-4 py-3.5 text-sm outline-none transition focus:border-[#c93627] focus:ring-2 focus:ring-[#c93627]/10"
               />
 
@@ -306,6 +318,7 @@ export default function Register() {
                 id="image"
                 name="image"
                 placeholder="https://example.com/profile.jpg"
+                disabled={isBusy}
                 className="w-full rounded-xl border border-[#eee2d5] bg-[#fffaf2] px-4 py-3.5 text-sm outline-none transition focus:border-[#c93627] focus:ring-2 focus:ring-[#c93627]/10"
               />
 
@@ -321,18 +334,20 @@ export default function Register() {
               </span>
 
               <div className="space-y-3">
-
-                <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
-                  role === "customer"
-                    ? "border-[#c93627] bg-[#fff1e7]"
-                    : "border-[#eee2d5] hover:border-[#c93627]"
-                }`}>
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
+                    role === "customer"
+                      ? "border-[#c93627] bg-[#fff1e7]"
+                      : "border-[#eee2d5] hover:border-[#c93627]"
+                  }`}
+                >
                   <input
                     type="radio"
                     name="accountRole"
                     value="customer"
                     checked={role === "customer"}
                     onChange={() => setRole("customer")}
+                    disabled={isBusy}
                     className="mt-1 accent-[#c93627]"
                   />
 
@@ -347,17 +362,20 @@ export default function Register() {
                   </span>
                 </label>
 
-                <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
-                  role === "vendor"
-                    ? "border-[#c93627] bg-[#fff1e7]"
-                    : "border-[#eee2d5] hover:border-[#c93627]"
-                }`}>
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
+                    role === "vendor"
+                      ? "border-[#c93627] bg-[#fff1e7]"
+                      : "border-[#eee2d5] hover:border-[#c93627]"
+                  }`}
+                >
                   <input
                     type="radio"
                     name="accountRole"
                     value="vendor"
                     checked={role === "vendor"}
                     onChange={() => setRole("vendor")}
+                    disabled={isBusy}
                     className="mt-1 accent-[#c93627]"
                   />
 
@@ -372,7 +390,6 @@ export default function Register() {
                     </small>
                   </span>
                 </label>
-
               </div>
 
               {role === "vendor" && (
@@ -407,7 +424,7 @@ export default function Register() {
             <button
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c93627] px-5 py-3.5 font-bold text-white shadow-md transition hover:bg-[#a92b20] disabled:cursor-not-allowed disabled:opacity-60"
               type="submit"
-              disabled={loading || googleLoading}
+              disabled={isBusy}
             >
               {loading && (
                 <Loader2 size={19} className="animate-spin" />
