@@ -26,7 +26,6 @@ export default function Navbar() {
   const router = useRouter();
 
   const { data: session, isPending } = authClient.useSession();
-
   const { cartCount } = useCart();
 
   const [profileOpen, setProfileOpen] = useState(false);
@@ -116,6 +115,23 @@ export default function Navbar() {
   const mobileLinkClass =
     "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-[#51443c] transition hover:bg-[#fff1e7] hover:text-[#c93627]";
 
+  // Desktop Cart Button
+  const DesktopCart = () => (
+    <Link
+      href="/cart"
+      className="relative inline-flex items-center gap-2 rounded-full border border-[#eee2d5] bg-white px-4 py-2.5 text-sm font-bold text-[#51443c] transition hover:border-[#c93627] hover:bg-[#fff1e7] hover:text-[#c93627]"
+    >
+      <ShoppingCart size={18} />
+      Cart
+
+      {cartCount > 0 && (
+        <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c93627] px-1 text-[11px] font-bold text-white shadow-sm">
+          {cartCount > 99 ? "99+" : cartCount}
+        </span>
+      )}
+    </Link>
+  );
+
   return (
     <header className="sticky top-0 z-50 border-b border-[#eee2d5] bg-[#fffaf2]/95 shadow-sm backdrop-blur-md">
       <nav className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -153,23 +169,6 @@ export default function Navbar() {
             Menu
           </Link>
 
-          {/* Customer/Public Cart */}
-          {(!user || role === "customer") && (
-            <Link
-              href="/cart"
-              className="relative inline-flex items-center gap-2 rounded-full border border-[#eee2d5] px-4 py-2.5 text-sm font-semibold text-[#51443c] transition hover:border-[#c93627] hover:bg-[#fff1e7] hover:text-[#c93627]"
-            >
-              <ShoppingCart size={18} />
-              Cart
-
-              {cartCount > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c93627] px-1 text-[11px] font-bold text-white shadow-sm">
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
-            </Link>
-          )}
-
           {/* Role Dashboard */}
           {user && (
             <Link
@@ -190,137 +189,150 @@ export default function Navbar() {
               className="animate-spin text-[#c93627]"
             />
           ) : user ? (
-            <div className="relative" ref={profileRef}>
-              <button
-                type="button"
-                onClick={() => setProfileOpen((prev) => !prev)}
-                aria-expanded={profileOpen}
-                className="flex items-center gap-2 rounded-full border border-[#eee2d5] bg-white py-1.5 pl-1.5 pr-3 transition hover:border-[#c93627]"
-              >
-                {userImage ? (
-                  <img
-                    src={userImage}
-                    alt={userName}
-                    className="h-9 w-9 rounded-full object-cover"
+            <>
+              {/* Customer Cart beside Profile */}
+              {role === "customer" && <DesktopCart />}
+
+              <div className="relative" ref={profileRef}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setProfileOpen((prev) => !prev)
+                  }
+                  aria-expanded={profileOpen}
+                  className="flex items-center gap-2 rounded-full border border-[#eee2d5] bg-white py-1.5 pl-1.5 pr-3 transition hover:border-[#c93627]"
+                >
+                  {userImage ? (
+                    <img
+                      src={userImage}
+                      alt={userName}
+                      className="h-9 w-9 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff1e7] text-[#c93627]">
+                      <UserCircle size={23} />
+                    </div>
+                  )}
+
+                  <span className="max-w-[110px] truncate text-sm font-bold text-[#29211e]">
+                    {userName}
+                  </span>
+
+                  <ChevronDown
+                    size={16}
+                    className={`text-[#81766d] transition ${
+                      profileOpen ? "rotate-180" : ""
+                    }`}
                   />
-                ) : (
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff1e7] text-[#c93627]">
-                    <UserCircle size={23} />
-                  </div>
-                )}
+                </button>
 
-                <span className="max-w-[110px] truncate text-sm font-bold text-[#29211e]">
-                  {userName}
-                </span>
+                {profileOpen && (
+                  <div className="absolute right-0 top-full mt-3 w-72 overflow-hidden rounded-2xl border border-[#eee2d5] bg-white shadow-xl">
 
-                <ChevronDown
-                  size={16}
-                  className={`text-[#81766d] transition ${
-                    profileOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
+                    {/* Profile Information */}
+                    <div className="border-b border-[#eee2d5] bg-[#fffaf2] p-4">
+                      <div className="flex items-center gap-3">
+                        {userImage ? (
+                          <img
+                            src={userImage}
+                            alt={userName}
+                            className="h-11 w-11 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#fff1e7] text-[#c93627]">
+                            <UserCircle size={27} />
+                          </div>
+                        )}
 
-              {profileOpen && (
-                <div className="absolute right-0 top-full mt-3 w-72 overflow-hidden rounded-2xl border border-[#eee2d5] bg-white shadow-xl">
-                  {/* Profile Information */}
-                  <div className="border-b border-[#eee2d5] bg-[#fffaf2] p-4">
-                    <div className="flex items-center gap-3">
-                      {userImage ? (
-                        <img
-                          src={userImage}
-                          alt={userName}
-                          className="h-11 w-11 rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#fff1e7] text-[#c93627]">
-                          <UserCircle size={27} />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-extrabold text-[#29211e]">
+                            {userName}
+                          </p>
+
+                          <p className="truncate text-xs text-[#81766d]">
+                            {userEmail}
+                          </p>
                         </div>
-                      )}
-
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-extrabold text-[#29211e]">
-                          {userName}
-                        </p>
-
-                        <p className="truncate text-xs text-[#81766d]">
-                          {userEmail}
-                        </p>
                       </div>
+
+                      <span className="mt-3 inline-flex rounded-full bg-[#fff1e7] px-3 py-1 text-xs font-bold capitalize text-[#c93627]">
+                        {role}
+                      </span>
                     </div>
 
-                    <span className="mt-3 inline-flex rounded-full bg-[#fff1e7] px-3 py-1 text-xs font-bold capitalize text-[#c93627]">
-                      {role}
-                    </span>
-                  </div>
-
-                  {/* Profile Links */}
-                  <div className="p-2">
-                    <Link
-                      href={dashboard.href}
-                      onClick={closeMenus}
-                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#51443c] transition hover:bg-[#fff1e7] hover:text-[#c93627]"
-                    >
-                      <LayoutDashboard size={18} />
-                      {dashboard.label}
-                    </Link>
-
-                    {role === "customer" && (
+                    {/* Profile Links */}
+                    <div className="p-2">
                       <Link
-                        href="/dashboard/orders"
+                        href={dashboard.href}
                         onClick={closeMenus}
                         className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#51443c] transition hover:bg-[#fff1e7] hover:text-[#c93627]"
                       >
-                        <ClipboardList size={18} />
-                        My Orders
+                        <LayoutDashboard size={18} />
+                        {dashboard.label}
                       </Link>
-                    )}
 
-                    {role === "customer" && (
-                      <Link
-                        href="/cart"
-                        onClick={closeMenus}
-                        className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold text-[#51443c] transition hover:bg-[#fff1e7] hover:text-[#c93627]"
-                      >
-                        <span className="flex items-center gap-3">
-                          <ShoppingCart size={18} />
-                          My Cart
-                        </span>
-
-                        {cartCount > 0 && (
-                          <span className="rounded-full bg-[#c93627] px-2 py-1 text-xs font-bold text-white">
-                            {cartCount}
-                          </span>
-                        )}
-                      </Link>
-                    )}
-                  </div>
-
-                  {/* Logout */}
-                  <div className="border-t border-[#eee2d5] p-2">
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      disabled={loggingOut}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-                    >
-                      {loggingOut ? (
-                        <Loader2
-                          size={18}
-                          className="animate-spin"
-                        />
-                      ) : (
-                        <LogOut size={18} />
+                      {role === "customer" && (
+                        <Link
+                          href="/dashboard/orders"
+                          onClick={closeMenus}
+                          className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#51443c] transition hover:bg-[#fff1e7] hover:text-[#c93627]"
+                        >
+                          <ClipboardList size={18} />
+                          My Orders
+                        </Link>
                       )}
 
-                      {loggingOut ? "Signing out..." : "Logout"}
-                    </button>
+                      {role === "customer" && (
+                        <Link
+                          href="/cart"
+                          onClick={closeMenus}
+                          className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold text-[#51443c] transition hover:bg-[#fff1e7] hover:text-[#c93627]"
+                        >
+                          <span className="flex items-center gap-3">
+                            <ShoppingCart size={18} />
+                            My Cart
+                          </span>
+
+                          {cartCount > 0 && (
+                            <span className="rounded-full bg-[#c93627] px-2 py-1 text-xs font-bold text-white">
+                              {cartCount}
+                            </span>
+                          )}
+                        </Link>
+                      )}
+                    </div>
+
+                    {/* Logout */}
+                    <div className="border-t border-[#eee2d5] p-2">
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                      >
+                        {loggingOut ? (
+                          <Loader2
+                            size={18}
+                            className="animate-spin"
+                          />
+                        ) : (
+                          <LogOut size={18} />
+                        )}
+
+                        {loggingOut
+                          ? "Signing out..."
+                          : "Logout"}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            </>
           ) : (
             <>
+              {/* Cart beside Login */}
+              <DesktopCart />
+
               <Link
                 href="/login"
                 className="rounded-full px-5 py-2.5 text-sm font-bold text-[#51443c] transition hover:bg-[#fff1e7] hover:text-[#c93627]"
@@ -332,7 +344,7 @@ export default function Navbar() {
                 href="/register"
                 className="rounded-full bg-[#c93627] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#a92b20]"
               >
-                Get Started
+                Join Us
               </Link>
             </>
           )}
@@ -372,6 +384,7 @@ export default function Navbar() {
       {mobileOpen && (
         <div className="border-t border-[#eee2d5] bg-[#fffaf2] px-4 py-4 shadow-lg lg:hidden">
           <div className="mx-auto max-w-7xl space-y-2">
+
             <Link
               href="/"
               onClick={closeMenus}
