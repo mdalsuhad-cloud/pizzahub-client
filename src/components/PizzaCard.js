@@ -21,14 +21,14 @@ export default function PizzaCard({ pizza }) {
   const [messageType, setMessageType] = useState("");
 
   const pizzaId = pizza?._id || pizza?.id;
+  const pizzaName = pizza?.itemName || pizza?.name || "Pizza";
 
-  const pizzaName =
-    pizza?.itemName || pizza?.name || "Pizza";
+  const placeholderImage = "/images/pizza-placeholder.svg";
 
   const pizzaImage =
     pizza?.images?.[0] ||
     pizza?.image ||
-    "/images/pizza-placeholder.png";
+    placeholderImage;
 
   const price = Number(pizza?.price || 0);
 
@@ -44,9 +44,7 @@ export default function PizzaCard({ pizza }) {
     const result = addToCart(pizza, quantity);
 
     setMessage(result.message);
-    setMessageType(
-      result.success ? "success" : "error"
-    );
+    setMessageType(result.success ? "success" : "error");
 
     if (result.success) {
       setQuantity(1);
@@ -59,8 +57,8 @@ export default function PizzaCard({ pizza }) {
         src={pizzaImage}
         alt={pizzaName}
         onError={(event) => {
-          event.currentTarget.src =
-            "/images/pizza-placeholder.png";
+          event.currentTarget.onerror = null;
+          event.currentTarget.src = placeholderImage;
         }}
       />
 
@@ -135,9 +133,7 @@ export default function PizzaCard({ pizza }) {
         {message && (
           <div
             className={`notice ${
-              messageType === "success"
-                ? "success"
-                : "error"
+              messageType === "success" ? "success" : "error"
             }`}
             role="status"
           >
